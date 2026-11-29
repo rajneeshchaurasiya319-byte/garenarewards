@@ -1,0 +1,56 @@
+name: Render 3D Short (inkbeat-shorts)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+jobs:
+  render-3d:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Chromium deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 || true
+
+      - name: Bundle Remotion project
+        run: npx remotion bundle src/index.ts --out-dir=build
+
+      - name: Render VaultShort3D (1080x1920, crf=16, WebGL ANGLE)
+        run: |
+          mkdir -p out
+          npx remotion render build VaultShort3D out/picture.mp4 \
+            --gl=angle \
+            --concurrency=4 \
+            --codec=h264 \
+            --crf=16 \
+            --pixel-format=yuv420p \
+            --muted \
+            --timeout=240000
+
+      - name: Mux audio mix (-14 LUFS)
+        run: |
+          ffmpeg -y -i out/picture.mp4 -i public/vo/mix.m4a \
+            -c:v copy -c:a copy -movflags +faststart \
+            out/vault_short_3d.mp4
+
+      - name: Upload 3D MP4 Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: vault-short-3d
+          path: out/vault_short_3d.mp4
+          retention-days: 14
