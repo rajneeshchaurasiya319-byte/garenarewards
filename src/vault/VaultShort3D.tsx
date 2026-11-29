@@ -155,7 +155,7 @@ export const VaultShort3D: React.FC = () => {
 
   return (
     <AbsoluteFill style={{ background: "#0d1220" }}>
-      <View mood={m} cam={cam} t={t} focus={head} blur={isAct5 ? 2.2 : 1.2} sky={false} post>
+      <View mood={m} cam={cam} t={t} focus={head} blur={0} sky={false} post={false}>
         {/* === 3D BANK VAULT ROOM (z around -2..3) === */}
         <group>
           {/* Steel Floor */}
