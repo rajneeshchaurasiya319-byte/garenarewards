@@ -5,6 +5,9 @@ on:
   push:
     branches: [main, master]
 
+permissions:
+  contents: write
+
 jobs:
   render-3d:
     runs-on: ubuntu-latest
@@ -30,10 +33,10 @@ jobs:
       - name: Bundle Remotion project
         run: npx remotion bundle src/index.ts --out-dir=build
 
-      - name: Render VaultShort3D (1080x1920, crf=16, WebGL SwiftShader-ANGLE)
+      - name: Render DeepDemo3D (20s, 1080x1920, crf=16, WebGL SwiftShader-ANGLE)
         run: |
           mkdir -p out
-          npx remotion render build VaultShort3D out/picture.mp4 \
+          npx remotion render build DeepDemo3D out/deep_demo_raw.mp4 \
             --gl=swangle \
             --concurrency=2 \
             --codec=h264 \
@@ -41,16 +44,24 @@ jobs:
             --pixel-format=yuv420p \
             --muted \
             --timeout=240000
+          ffmpeg -y -i out/deep_demo_raw.mp4 -c:v copy -movflags +faststart out/deep_demo_3d.mp4
+          rm -f out/deep_demo_raw.mp4
 
-      - name: Mux audio mix (-14 LUFS)
-        run: |
-          ffmpeg -y -i out/picture.mp4 -i public/vo/mix.m4a \
-            -c:v copy -c:a copy -movflags +faststart \
-            out/vault_short_3d.mp4
-
-      - name: Upload 3D MP4 Artifact
+      - name: Upload DeepDemo3D MP4 Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: vault-short-3d
-          path: out/vault_short_3d.mp4
+          name: deep-demo-3d
+          path: out/deep_demo_3d.mp4
           retention-days: 14
+
+      - name: Publish Direct Download Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view deep-demo-3d >/dev/null 2>&1; then
+            gh release upload deep-demo-3d out/deep_demo_3d.mp4 --clobber
+          else
+            gh release create deep-demo-3d out/deep_demo_3d.mp4 \
+              --title "DeepDemo3D (20s 3D Render)" \
+              --notes "Rendered 20s DeepDemo3D (1080x1920, 30fps) via GitHub Actions"
+          fi
