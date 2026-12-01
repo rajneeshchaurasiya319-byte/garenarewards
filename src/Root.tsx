@@ -3,6 +3,7 @@ import { Composition } from "remotion";
 import { Demo, DEMO_MOODS } from "./demo/Demo";
 import { DemoCast } from "./demo/DemoCast";
 import { DemoMove, MOVE_FRAMES } from "./demo/DemoMove";
+import { DEEP_DEMO_FPS, DEEP_DEMO_FRAMES, DeepDemo3D } from "./demo/DeepDemo3D";
 import { SUB } from "./inkbeat/core/frame";
 import { Test3D } from "./Test3D";
 import { VaultShort } from "./vault/VaultShort";
@@ -26,5 +27,6 @@ export const Root: React.FC = () => (
     <Composition id="Test3D" component={Test3D} durationInFrames={30} fps={30} width={1080} height={1920} />
     <Composition id="VaultShort" component={VaultShort} durationInFrames={VAULT_DURATION} fps={VAULT_FPS} width={1080} height={1920} />
     <Composition id="VaultShort3D" component={VaultShort3D} durationInFrames={VAULT_DURATION} fps={VAULT_FPS} width={1080} height={1920} />
+    <Composition id="DeepDemo3D" component={DeepDemo3D} durationInFrames={DEEP_DEMO_FRAMES} fps={DEEP_DEMO_FPS} width={1080} height={1920} />
   </>
 );
